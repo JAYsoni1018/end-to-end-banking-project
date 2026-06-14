@@ -1,0 +1,44 @@
+https://www.youtube.com/watch?v=uHiyZitmIS0
+https://github.com/Jay61616/banking-modern-datastack
+
+
+🔥 End-to-End Real-Time Banking Data Engineering Project with the Modern Data Stack! 🔥
+
+In this project, we’ll build a real-time banking data pipeline using PostgreSQL, Kafka + Debezium, Snowflake, dbt, and Apache Airflow — all tied together with CI/CD and Power BI. From secure OLTP transactions to real-time change data capture and enterprise-grade dashboards, this project mirrors how modern banking systems are built in the real world.
+
+✅ What You’ll Learn:
+• Designing OLTP with PostgreSQL for banking use-cases
+• Change Data Capture (CDC) with Kafka + Debezium
+• Building a Data Lake for raw data storage
+• Transformations, star schema, and SCD2 with dbt
+• Data warehousing in Snowflake
+• Workflow orchestration with Apache Airflow
+• CI/CD automation with GitHub Actions
+• Dev/ops
+• Enterprise BI dashboards with Power BI
+• Applying DevOps practices to data engineering projects
+
+
+
+🛠 Tools Used:
+• PostgreSQL
+• Kafka + Debezium
+• Snowflake
+• dbt
+• Apache Airflow
+• GitHub Actions (CI/CD)
+• Power BI
+
+
+docker compose exec airflow-webserver airflow users create --username jay --firstname jay --lastname s --role Admin --email admin@1234 --password admin1234
+
+
+airflow admin password
+username: jay
+password: admin1234
+
+run docker images command
+docker compose -f docker-compose.yml up -d
+
+for close 
+docker compose -f docker-compose.yml down
