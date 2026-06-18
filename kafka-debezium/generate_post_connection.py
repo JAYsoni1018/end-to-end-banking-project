@@ -27,6 +27,10 @@ connector_config = {
         "publication.autocreate.mode": "filtered",
         "tombstones.on.delete": "false",
         "decimal.handling.mode": "double",
+        "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "key.converter.schemas.enable": "false",
+        "value.converter.schemas.enable": "false",
     },
 }
 

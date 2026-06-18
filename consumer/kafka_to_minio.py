@@ -1,10 +1,18 @@
 import boto3
 from kafka import KafkaConsumer
+from kafka.serializer import Deserializer
 import json
 import pandas as pd
 from datetime import datetime
 import os
 from dotenv import load_dotenv
+
+
+class JsonDeserializer(Deserializer):
+    def deserialize(self, topic, bytes_):
+        if bytes_ is None:
+            return None
+        return json.loads(bytes_.decode('utf-8'))
 
 # -----------------------------
 # Load secrets from .env
@@ -12,6 +20,127 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Kafka consumer settings
+# consumer = KafkaConsumer(
+#     #name of tables with topic prefix
+#     'banking_server.public.customers',
+#     'banking_server.public.accounts',
+#     'banking_server.public.transactions',
+#     bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP"),
+#     auto_offset_reset='earliest',
+#     enable_auto_commit=True,
+#     group_id=os.getenv("KAFKA_GROUP"), 
+#     value_deserializer=JsonDeserializer()
+# )
+
+# # MinIO client
+# s3 = boto3.client(
+#     's3',
+#     endpoint_url=os.getenv("MINIO_ENDPOINT"),
+#     aws_access_key_id=os.getenv("MINIO_ACCESS_KEY"),
+#     aws_secret_access_key=os.getenv("MINIO_SECRET_KEY")
+# )
+
+# bucket = os.getenv("MINIO_BUCKET")
+
+# # Create bucket if not exists
+# if bucket not in [b['Name'] for b in s3.list_buckets()['Buckets']]:
+#     s3.create_bucket(Bucket=bucket)
+
+# # Consume and write function
+# def write_to_minio(table_name, records):
+#     if not records:
+#         return
+#     df = pd.DataFrame(records)
+#     date_str = datetime.now().strftime('%Y-%m-%d')
+#     file_path = f'{table_name}_{date_str}.parquet'
+#     df.to_parquet(file_path, engine='fastparquet', index=False)
+#     s3_key = f'{table_name}/date={date_str}/{table_name}_{datetime.now().strftime("%H%M%S%f")}.parquet'
+#     try:
+#         s3.upload_file(file_path, bucket, s3_key)
+#         print("Uploaded:", s3_key)
+#     except Exception as e:
+#         print("Upload Error:", e)
+#     os.remove(file_path)
+#     print(f'✅ Uploaded {len(records)} records to s3://{bucket}/{s3_key}')
+
+# # Batch consume
+# batch_size = 1
+# buffer = {
+#     'banking_server.public.customers': [],
+#     'banking_server.public.accounts': [],
+#     'banking_server.public.transactions': []
+# }
+
+# print("✅ Connected to Kafka. Listening for messages...")
+
+# for message in consumer:
+#     topic = message.topic
+#     event = message.value
+#     payload = event.get("payload", {})
+#     record = payload.get("after")  # Only take the actual row
+#     print("Record:", record)
+#     if record:
+#         buffer[topic].append(record)
+#         print(f"[{topic}] -> {record}")  # Debugging
+
+#     if len(buffer[topic]) >= batch_size:
+#         write_to_minio(topic.split('.')[-1], buffer[topic])
+#         buffer[topic] = []
+
+# consumer = KafkaConsumer(
+# #     #name of tables with topic prefix
+#     'banking_server.public.customers',
+#     'banking_server.public.accounts',
+#     'banking_server.public.transactions',
+#     bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP"),
+#     auto_offset_reset='earliest',
+#     enable_auto_commit=True,
+#     group_id=os.getenv("KAFKA_GROUP"), 
+# )
+
+# # for message in consumer:
+# #     print(message.value)
+    
+# print("Bootstrap Connected:", consumer.bootstrap_connected())
+# print("Topics:", consumer.topics())
+# print("Assignment:", consumer.assignment())
+    
+    
+# consumer = KafkaConsumer(
+#     'banking_server.public.customers',
+#     'banking_server.public.accounts',
+#     'banking_server.public.transactions',
+#     bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP"),
+#     auto_offset_reset='earliest',
+#     enable_auto_commit=True,
+#     group_id=os.getenv("KAFKA_GROUP")
+# )
+
+# print("Connected:", consumer.bootstrap_connected())
+
+# consumer.poll(timeout_ms=5000)
+
+# print("Assignment:", consumer.assignment())
+
+# for message in consumer:
+#     try:
+#         print("Raw message:", message.value)
+
+#         event = message.value
+
+#         if event is None:
+#             print("Skipping null message")
+#             continue
+
+#         payload = event.get("payload", {})
+#         record = payload.get("after")
+
+#         print("Record:", record)
+
+#     except Exception as e:
+#         print("ERROR:", e)
+
+
 consumer = KafkaConsumer(
     'banking_server.public.customers',
     'banking_server.public.accounts',
@@ -59,12 +188,10 @@ buffer = {
 }
 
 print("✅ Connected to Kafka. Listening for messages...")
-
 for message in consumer:
     topic = message.topic
     event = message.value
-    payload = event.get("payload", {})
-    record = payload.get("after")  # Only take the actual row
+    record = event.get("after")  # Only take the actual row
 
     if record:
         buffer[topic].append(record)

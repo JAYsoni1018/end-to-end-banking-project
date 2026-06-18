@@ -42,3 +42,6 @@ docker compose -f docker-compose.yml up -d
 
 for close 
 docker compose -f docker-compose.yml down
+
+curl -X DELETE http://localhost:8083/connectors/postgres-connector 
+python kafka-debezium/generate_post_connection.py
